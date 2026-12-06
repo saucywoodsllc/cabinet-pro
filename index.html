@@ -1,0 +1,192 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#171815">
+<title>Saucy Woods Cabinet Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171815;color:#eee;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;margin:20px 0 28px}
+h1{color:#dfb784;font-size:29px;margin:0}
+h2{color:#dfb784}
+.subtitle{letter-spacing:3px;font-size:12px;color:#aaa;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{background:#292b25;color:#dfb784;border:1px solid #555044;border-radius:12px;padding:20px 10px;font-size:16px;font-weight:bold;cursor:pointer}
+.tile{min-height:110px}
+.tile span{display:block;font-size:30px;margin-bottom:12px}
+.panel{background:#252720;padding:18px;border-radius:14px;margin-top:15px}
+label{display:block;color:#ccc;font-size:14px;margin:15px 0 6px}
+input,select{width:100%;background:#353730;color:white;border:1px solid #666;border-radius:8px;padding:13px;font-size:17px}
+.result{background:#303229;border:1px solid #78684e;border-radius:12px;padding:18px;margin-top:20px;line-height:1.8;color:#dfb784;font-size:19px}
+.back{padding:10px 16px}
+.action{width:100%;background:#dfb784;color:#171815;margin-top:18px}
+small{color:#aaa;line-height:1.6}
+footer{text-align:center;color:#888;font-size:11px;margin-top:30px;letter-spacing:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>SAUCY WOODS</h1>
+<div class="subtitle">CABINET PRO</div>
+<div class="subtitle">BUILT DIFFERENT</div>
+</header>
+<main id="app"></main>
+<footer>SAUCY WOODS LLC • BETA 1.0</footer>
+<script>
+const app=document.getElementById('app');
+const tools=[
+['doors','🚪','Door Calculator'],
+['fronts','▤','Drawer Fronts'],
+['drawers','📦','Drawer Boxes'],
+['frames','▦','Face Frames'],
+['boxes','🪚','Cabinet Boxes'],
+['fractions','📐','Fraction Calculator']
+];
+function home(){
+app.innerHTML='<div class="grid">'+tools.map(t=>`<button class="tile" onclick="openTool('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')+'</div>';
+}
+function field(id,label,value){
+return `<label for="${id}">${label}</label><input id="${id}" value="${value}">`;
+}
+function select(id,label,options){
+return `<label for="${id}">${label}</label><select id="${id}">${options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+}
+function parse(v){
+v=v.trim().replace(/["″]/g,'').replace(/(\d)-(\d)/g,'$1 $2');
+if(!v)return NaN;
+return v.split(/\s+/).reduce((a,b)=>{
+if(b.includes('/')){
+let p=b.split('/');
+return a+Number(p[0])/Number(p[1]);
+}
+return a+Number(b);
+},0);
+}
+function n(id){return parse(document.getElementById(id).value)}
+function f(v){
+if(!Number.isFinite(v))throw Error('Check your measurements.');
+let sign=v<0?'-':'';
+let k=Math.round(Math.abs(v)*64);
+let a=Math.floor(k/64),b=k%64,d=64;
+while(b&&b%2===0){b/=2;d/=2}
+return sign+(a||!b?a:'')+(b?(a?' ':'')+b+'/'+d:'')+'"';
+}
+function positive(...v){
+if(v.some(x=>!Number.isFinite(x)||x<=0))throw Error('Dimensions must be greater than zero.');
+}
+function nonnegative(...v){
+if(v.some(x=>!Number.isFinite(x)||x<0))throw Error('Check your measurements.');
+}
+function openTool(type){
+let html='';
+if(type==='doors'){
+html=field('w','Clear opening width','33')+
+field('h','Clear opening height','28')+
+select('q','Door configuration',[[2,'Double doors'],[1,'Single door']])+
+field('o','Outside overlay','3/4')+
+field('g','Center gap (double doors)','1/8');
+}
+if(type==='fronts'){
+html=field('w','Total clear opening width','30')+
+field('h','Total clear opening height','24')+
+field('q','Number of equal drawer fronts','3')+
+field('o','Outside overlay','3/4')+
+field('g','Gap between fronts','1/8');
+}
+if(type==='drawers'){
+html=field('w','Clear cabinet opening width','30')+
+field('d','Outside drawer box depth','21')+
+field('h','Drawer box height','6')+
+field('c','Total slide clearance','5/8')+
+field('t','Drawer side thickness','1/2')+
+field('b','Applied bottom thickness','1/4');
+}
+if(type==='frames'){
+html=field('w','Overall frame width','36')+
+field('h','Overall frame height','30')+
+field('l','Left stile width','1 1/2')+
+field('r','Right stile width','1 1/2')+
+field('t','Top rail width','1 1/2')+
+field('b','Bottom rail width','1 1/2')+
+field('m','Middle stile width','1 1/2')+
+field('q','Number of equal openings','2');
+}
+if(type==='boxes'){
+html=field('w','Outside box width','36')+
+field('h','Box height excluding toe kick','30')+
+field('d','Box depth including back','23 1/4')+
+field('t','Actual plywood thickness','3/4')+
+field('b','Applied back thickness','1/4')+
+field('a','Bottom dado depth (0 for butt joint)','1/4');
+}
+if(type==='fractions'){
+html=field('a','First measurement','40 7/8')+
+select('op','Operation',[['+','Add'],['-','Subtract'],['*','Multiply'],['/','Divide']])+
+field('b','Second number','3');
+}
+app.innerHTML=`<button class="back" onclick="home()">← Home</button><div class="panel"><h2>${tools.find(t=>t[0]===type)[2]}</h2><small>Enter fractions or decimals in inches.</small>${html}<button class="action" onclick="calculate('${type}')">Calculate</button><div class="result" id="result">Enter your measurements.</div><p><small id="note"></small></p></div>`;
+}
+function calculate(type){
+let out='',note='';
+try{
+if(type==='doors'){
+let w=n('w'),h=n('h'),q=n('q'),o=n('o'),g=q===2?n('g'):0;
+positive(w,h);nonnegative(o,g);
+let dw=(w+2*o-g)/q,dh=h+2*o;
+positive(dw,dh);
+out=`Cut ${q} door(s)<br>${f(dw)} × ${f(dh)}`;
+note='Width × height. Assumes equal doors and no center stile.';
+}
+if(type==='fronts'){
+let w=n('w'),h=n('h'),q=n('q'),o=n('o'),g=n('g');
+positive(w,h,q);nonnegative(o,g);
+if(!Number.isInteger(q))throw Error('Enter a whole number of fronts.');
+let dh=(h+2*o-(q-1)*g)/q;
+positive(dh);
+out=`Cut ${q} fronts<br>${f(w+2*o)} × ${f(dh)}`;
+note='Single uninterrupted opening with stacked equal fronts.';
+}
+if(type==='drawers'){
+let w=n('w')-n('c'),d=n('d'),h=n('h'),t=n('t'),b=n('b');
+nonnegative(n('c'));positive(w,d,h,t,b,w-2*t);
+out=`Outside width: ${f(w)}<br>2 sides: ${f(d)} × ${f(h)}<br>2 ends: ${f(w-2*t)} × ${f(h)}<br>1 bottom: ${f(w)} × ${f(d)}`;
+note='Butt-joint box with applied bottom. Total height includes an additional '+f(b)+'. Verify slide manufacturer requirements.';
+}
+if(type==='frames'){
+let w=n('w'),h=n('h'),l=n('l'),r=n('r'),t=n('t'),b=n('b'),m=n('m'),q=n('q');
+positive(w,h,l,r,t,b,m,q);
+if(!Number.isInteger(q))throw Error('Enter a whole number of openings.');
+let ow=(w-l-r-(q-1)*m)/q,oh=h-t-b;
+positive(ow,oh);
+out=`Each opening: ${f(ow)} × ${f(oh)}<br>Left stile: ${f(h)} × ${f(l)}<br>Right stile: ${f(h)} × ${f(r)}<br>Top rail: ${f(w-l-r)} × ${f(t)}<br>Bottom rail: ${f(w-l-r)} × ${f(b)}`;
+if(q>1)out+=`<br>${q-1} middle stiles: ${f(oh)} × ${f(m)}`;
+note='Full-height outside stiles, butt joints and one row of equal openings.';
+}
+if(type==='boxes'){
+let w=n('w'),h=n('h'),d=n('d'),t=n('t'),b=n('b'),a=n('a');
+positive(w,h,d,t,b,w-2*t,d-b,h-2*t);nonnegative(a);
+if(a>=t)throw Error('Dado depth must be less than plywood thickness.');
+out=`2 sides: ${f(h)} × ${f(d-b)}<br>1 bottom: ${f(w-2*t+2*a)} × ${f(d-b)}<br>1 top: ${f(w-2*t)} × ${f(d-b)}<br>1 back: ${f(w)} × ${f(h)}`;
+note='Full-height sides, solid top, applied back and dadoed bottom. Grooved backs and stretchers will require additional options.';
+}
+if(type==='fractions'){
+let a=n('a'),b=n('b'),op=document.getElementById('op').value;
+if(!Number.isFinite(a)||!Number.isFinite(b))throw Error('Invalid measurement.');
+let v=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
+out=f(v)+'<br>Decimal: '+v.toFixed(6);
+note='Fraction rounded to the nearest 1/64.';
+}
+document.getElementById('result').innerHTML=out;
+document.getElementById('note').textContent=note+' Verify measurements before cutting.';
+}catch(e){
+document.getElementById('result').textContent=e.message;
+document.getElementById('note').textContent='';
+}
+}
+home();
+</script>
+</body>
+</html>
