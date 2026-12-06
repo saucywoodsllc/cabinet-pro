@@ -40,10 +40,11 @@ hr{border:0;border-top:1px solid #78684e;margin:15px 0}
 <div class="subtitle">BUILT DIFFERENT</div>
 </header>
 <main id="app"></main>
-<footer>SAUCY WOODS LLC • BETA 1.2</footer>
+<footer>SAUCY WOODS LLC • BETA 1.3</footer>
 <script>
 const app=document.getElementById('app');
-const tools=[ 
+const tools=[
+['fivepiece','🚪','Five-Piece Door Builder'],
 ['builder','🛠️','Complete Cabinet Builder'],
 ['doors','🚪','Door Calculator'],
 ['fronts','▤','Drawer Fronts'],
@@ -110,6 +111,10 @@ throw Error('Check your measurements.');
 }
 
 function openTool(type){
+  if(type==='fivepiece'){
+  openDoorBuilder();
+  return;
+}
   if(type==='builder'){
   openBuilder();
   return;
@@ -299,5 +304,6 @@ document.getElementById('note').textContent='';
 home();
 </script>
 <script src="builder.js"></script>
+<script src="doors.js"></script>
 </body>
 </html>
